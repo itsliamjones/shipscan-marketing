@@ -1,0 +1,20 @@
+---
+/*
+ * <MonoCode> — inline mono span for codes (manifest IDs, scan codes, container codes).
+ */
+interface Props {
+  /** Optional size in px (defaults to inherit). */
+  size?: number;
+  /** Weight 400 | 500 | 600. */
+  weight?: 400 | 500 | 600;
+  class?: string;
+}
+
+const { size, weight = 500, class: className = '' } = Astro.props;
+const style = size ? `font-size: ${size}px;` : '';
+const weightClass = weight === 600 ? 'font-semibold' : weight === 500 ? 'font-medium' : 'font-normal';
+---
+
+<span class:list={['mono', weightClass, className]} style={style}>
+  <slot />
+</span>

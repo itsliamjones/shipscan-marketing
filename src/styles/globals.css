@@ -1,0 +1,76 @@
+/*
+ * shipscan-marketing — design tokens
+ *
+ * Ported verbatim from ~/lab/ventures/shipscan/src/DESIGN.md (Safe direction).
+ * Single source of truth lives in the monorepo's globals.css; this file
+ * mirrors it. If the monorepo tokens change, update both.
+ *
+ * No `hsl()` wrappers — values are full color strings consumed via var(--…)
+ * directly. Tailwind config follows the same convention.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* surfaces */
+    --background: #ffffff;
+    --muted: #fafafa;
+    --secondary: #f5f5f4;
+    --border: #e5e5e5;
+    --input: #d4d4d4;
+
+    /* ink ramp — primary -> faint */
+    --foreground: #0a0a0a;
+    --ink: #0a0a0a;
+    --ink-2: #404040;
+    --ink-3: #737373;
+    --ink-4: #a3a3a3;
+    --muted-foreground: #737373;
+
+    /* accent + status (oklch) */
+    --primary: oklch(0.55 0.10 195);
+    --accent: oklch(0.96 0.025 195);
+    --accent-soft: oklch(0.96 0.025 195);
+    --accent-line: oklch(0.85 0.04 195);
+    --success: oklch(0.58 0.13 150);
+    --warning: oklch(0.70 0.14 75);
+    --destructive: oklch(0.58 0.18 25);
+  }
+
+  html {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    color: var(--foreground);
+    background: var(--background);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  /*
+   * Hairline 0.5px borders. Browser support is broad; .hairline-fallback
+   * is a non-Retina fallback using transform: scaleY(0.5) on a ::after
+   * pseudo-element. Not used yet — add when a target device proves it
+   * needed.
+   */
+  .hairline {
+    border-width: 0.5px;
+  }
+}
+
+@layer components {
+  /*
+   * Mono code block — tabular numbers + no ligatures so manifest IDs,
+   * scan codes, container codes read as data, not prose.
+   */
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "calt" 0;
+  }
+}

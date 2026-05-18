@@ -1,0 +1,133 @@
+---
+/*
+ * Base layout — header + footer chrome, Inter + JetBrains Mono loaded once.
+ *
+ * Nav order mirrors the marketing site's source-of-truth ordering from the
+ * Claude Design v2 bundle (router.jsx + shell.jsx):
+ *   Home → Shipments → Loading → Recovery → Performance → Pricing
+ *
+ * Recovery is positioned as a safety-net side benefit, NOT the headline.
+ * The hero on / is visibility-led ("See every parcel. ERP to carrier handoff").
+ */
+
+import '../styles/globals.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Mark this nav item active so the chrome shows current location. */
+  active?: 'home' | 'shipments' | 'loading' | 'recovery' | 'performance' | 'pricing' | null;
+}
+
+const {
+  title,
+  description = 'ShipScan — UK shipment visibility for big-and-bulky ecomm. ERP to carrier handoff with the chain of custody nobody else captures.',
+  active = null,
+} = Astro.props;
+
+const NAV = [
+  { id: 'home', label: 'Home', href: '/' },
+  { id: 'shipments', label: 'Shipments', href: '/shipments' },
+  { id: 'loading', label: 'Loading', href: '/loading' },
+  { id: 'recovery', label: 'Recovery', href: '/recovery' },
+  { id: 'performance', label: 'Performance', href: '/performance' },
+  { id: 'pricing', label: 'Pricing', href: '/pricing' },
+] as const;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body class="bg-background text-ink">
+    <header class="border-b border-border bg-background">
+      <div class="mx-auto max-w-wide px-6 h-16 flex items-center gap-10">
+        <a href="/" class="text-[18px] font-semibold tracking-[-0.02em] text-ink no-underline">
+          shipscan<span class="text-[var(--primary)]">/</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-6 text-sm">
+          {NAV.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                'text-ink-2 hover:text-ink no-underline transition-colors',
+                active === item.id && 'text-ink font-medium',
+              ]}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div class="flex-1" />
+        <a
+          href="https://app.shipscan.io"
+          class="hidden md:inline-flex items-center text-sm text-ink-2 hover:text-ink no-underline"
+        >
+          Sign in
+        </a>
+        <a
+          href="/pricing"
+          class="inline-flex items-center bg-[var(--primary)] text-white text-sm px-3.5 py-2 rounded-md no-underline hover:opacity-90 transition-opacity"
+        >
+          Start free
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="border-t border-border bg-muted mt-24">
+      <div class="mx-auto max-w-wide px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+        <div>
+          <div class="text-[18px] font-semibold tracking-[-0.02em] text-ink mb-3">
+            shipscan<span class="text-[var(--primary)]">/</span>
+          </div>
+          <p class="text-ink-3 leading-relaxed">
+            UK shipment visibility for big-and-bulky ecomm. ERP to carrier handoff.
+          </p>
+        </div>
+        <div>
+          <div class="text-ink-3 uppercase mono text-[11px] tracking-eyebrow mb-3">Product</div>
+          <ul class="space-y-2 list-none p-0">
+            <li><a href="/shipments" class="text-ink-2 no-underline hover:text-ink">Shipments</a></li>
+            <li><a href="/loading" class="text-ink-2 no-underline hover:text-ink">Loading</a></li>
+            <li><a href="/recovery" class="text-ink-2 no-underline hover:text-ink">Recovery</a></li>
+            <li><a href="/performance" class="text-ink-2 no-underline hover:text-ink">Performance</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-ink-3 uppercase mono text-[11px] tracking-eyebrow mb-3">Open</div>
+          <ul class="space-y-2 list-none p-0">
+            <li><a href="/standards/uk-exception-codes" class="text-ink-2 no-underline hover:text-ink">UK exception codes</a></li>
+            <li><a href="/index" class="text-ink-2 no-underline hover:text-ink">Carrier Performance Index</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="text-ink-3 uppercase mono text-[11px] tracking-eyebrow mb-3">Company</div>
+          <ul class="space-y-2 list-none p-0">
+            <li><a href="/pricing" class="text-ink-2 no-underline hover:text-ink">Pricing</a></li>
+            <li><a href="mailto:hi@shipscan.io" class="text-ink-2 no-underline hover:text-ink">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-border">
+        <div class="mx-auto max-w-wide px-6 py-6 flex items-center justify-between text-xs text-ink-3">
+          <span>© {new Date().getFullYear()} ShipScan</span>
+          <span class="mono">v0.1.0 — pre-launch</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

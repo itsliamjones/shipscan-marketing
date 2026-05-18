@@ -1,0 +1,61 @@
+---
+/*
+ * UK Carrier Performance Index landing — placeholder.
+ *
+ * Phase 3+ delivery: quarterly anonymised league table of UK carrier
+ * performance, k-anonymity protected, aggregated from consenting tenants.
+ *
+ * This page exists to plant the flag now — first publication targets Q3 2026.
+ */
+import Base from '../../layouts/Base.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import Panel from '../../components/Panel.astro';
+---
+
+<Base title="ShipScan UK Carrier Performance Index — Q3 2026" active={null}>
+  <section class="mx-auto max-w-wide px-6 pt-20 pb-12">
+    <Eyebrow color="accent">QUARTERLY PUBLICATION</Eyebrow>
+    <h1 class="mt-3 text-4xl md:text-6xl font-semibold text-ink tracking-[-0.03em] leading-[1.02] max-w-[920px]">
+      ShipScan UK Carrier Performance Index<br />
+      <span class="text-ink-3">— first issue Q3 2026.</span>
+    </h1>
+    <p class="mt-6 text-[17px] text-ink-2 max-w-prose leading-relaxed">
+      The UK ecomm carrier dataset that doesn't exist anywhere else: per-carrier
+      exception rate, recovery rate, mean time to resolution, postcode clustering.
+      Aggregated under k-anonymity k ≥ 5 across consenting ShipScan tenants. Quarterly. Free. Public.
+    </p>
+  </section>
+
+  <section class="mx-auto max-w-wide px-6 pb-20 grid md:grid-cols-3 gap-4">
+    <Panel eyebrow="WHO" title="UK ecomm shippers + carriers" pad={24}>
+      <p class="mt-2 text-[14px] text-ink-2 leading-relaxed">
+        Built from consenting ShipScan tenants. Carriers are named; individual shippers are not.
+        Aggregates only fire when ≥ 5 tenants contribute to the same metric.
+      </p>
+    </Panel>
+    <Panel eyebrow="WHAT" title="Performance, not opinion" pad={24}>
+      <p class="mt-2 text-[14px] text-ink-2 leading-relaxed">
+        Exception rate per 100 shipments. Recovery rate per claimed £. MTTR per case.
+        Code distribution. Postcode-area heat maps. Methodology is published.
+      </p>
+    </Panel>
+    <Panel eyebrow="HOW" title="Published as a PDF + dataset" pad={24}>
+      <p class="mt-2 text-[14px] text-ink-2 leading-relaxed">
+        Quarterly PDF + downloadable anonymised CSV. Free for media, shippers,
+        carriers, researchers. Attribution required (CC-BY-4.0).
+      </p>
+    </Panel>
+  </section>
+
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-16 text-center">
+      <h2 class="m-0 text-3xl font-semibold text-ink tracking-[-0.02em]">
+        Get the first issue when it lands.
+      </h2>
+      <p class="mt-3 text-ink-2 max-w-prose mx-auto">
+        Email signup goes here once the marketing site connects to a transactional email provider.
+        For now: <a href="mailto:index@shipscan.io?subject=Index%20Q3%202026%20notify" class="text-[var(--primary)] no-underline hover:underline">email us</a>.
+      </p>
+    </div>
+  </section>
+</Base>

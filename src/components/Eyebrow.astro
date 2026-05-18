@@ -1,0 +1,20 @@
+---
+/*
+ * <Eyebrow> — uppercase mono section label.
+ * Equivalent to the ui-system primitive in packages/web/src/components/ui-system/.
+ */
+interface Props {
+  /** Optional accent color override — defaults to the muted ink ramp. */
+  color?: 'default' | 'accent';
+  class?: string;
+}
+
+const { color = 'default', class: className = '' } = Astro.props;
+
+const baseClass = 'mono uppercase text-[11px] tracking-eyebrow';
+const colorClass = color === 'accent' ? 'text-[var(--primary)]' : 'text-ink-3';
+---
+
+<span class:list={[baseClass, colorClass, className]}>
+  <slot />
+</span>

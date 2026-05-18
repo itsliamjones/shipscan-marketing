@@ -1,0 +1,27 @@
+---
+/*
+ * <Panel> — hairline-bordered card with optional eyebrow + title + sub.
+ */
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  sub?: string;
+  class?: string;
+  pad?: number;
+}
+
+const { eyebrow, title, sub, class: className = '', pad = 24 } = Astro.props;
+const style = `padding: ${pad}px;`;
+---
+
+<div
+  class:list={['bg-background border border-border rounded-lg', className]}
+  style={style}
+>
+  {eyebrow && <Eyebrow class="block mb-2">{eyebrow}</Eyebrow>}
+  {title && <h3 class="m-0 text-[17px] font-semibold tracking-[-0.015em] text-ink">{title}</h3>}
+  {sub && <p class="mt-1.5 text-[13.5px] text-ink-3 leading-relaxed">{sub}</p>}
+  <slot />
+</div>
