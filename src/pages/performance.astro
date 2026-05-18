@@ -1,0 +1,168 @@
+---
+/*
+ * /performance — analytics deep dive + Carrier Performance Index pitch.
+ *
+ * Ported from ~/lab/ventures/shipscan/design-bundles/2026-05-18-claude-design-v2/
+ * project/marketing/performance.jsx. Fabricated tenant/parcel stats stripped per
+ * the PRD's "no fabricated content" rule — soft "pre-launch" copy instead.
+ */
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Panel from '../components/Panel.astro';
+import KpiCard from '../components/KpiCard.astro';
+
+const widgets = [
+  { t: 'Exception rate per carrier',  body: 'Per 100 shipments · 12-month trend. Spot a carrier sliding before it costs you.' },
+  { t: 'Code distribution',           body: 'What goes wrong, by carrier. Damage at DPD looks nothing like misdelivery at Yodel.' },
+  { t: 'Geographic clustering',       body: 'Postcode-area heat map. Find the depot that\'s the problem.' },
+  { t: 'Split-delivery correlation',  body: 'Multi-piece consignments fail at 2–5× the rate. Now you can prove it.' },
+  { t: 'Recovery rate',               body: '% of claimed paid back, per carrier. Compare the negotiating positions of each.' },
+  { t: 'MTTR per carrier',            body: 'Mean days to resolution. Plan cash flow around carrier behaviour.' },
+];
+
+const indexStats = [
+  { label: 'Anonymity floor',   value: 'k ≥ 5',     sub: 'aggregates only when 5+ tenants share a metric' },
+  { label: 'First issue',       value: 'Q3 2026',   sub: 'free public PDF + CSV' },
+  { label: 'Licence',           value: 'CC-BY-4.0', sub: 'attribution required, no commercial gate' },
+  { label: 'Methodology',       value: 'Published', sub: 'open spec at /standards' },
+];
+---
+
+<Base title="Performance — ShipScan" active="performance">
+  {/* Hero */}
+  <section class="relative overflow-hidden">
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(800px 400px at 50% 0%, var(--accent-soft) 0%, transparent 60%);"
+    />
+    <div class="relative mx-auto max-w-wide px-6 pt-20 pb-14">
+      <Eyebrow color="accent" class="mb-4 block">PERFORMANCE · THE QBR WEAPON</Eyebrow>
+      <h1 class="m-0 text-4xl md:text-5xl font-semibold text-ink leading-[1.05] tracking-[-0.03em] max-w-[900px]">
+        The numbers your QBR needs. Hard data carriers can't dispute.
+      </h1>
+      <p class="mt-5 text-[17px] text-ink-2 leading-relaxed max-w-[720px]">
+        Every exception you raise powers per-carrier performance analytics. See where your money leaks.
+        Walk into a carrier QBR with hard data on rates, codes, recovery, MTTR, postcode clustering, and
+        split-delivery correlation.
+      </p>
+    </div>
+  </section>
+
+  {/* Six widgets */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="mb-10">
+      <Eyebrow>SIX VIEWS · ONE SCREEN</Eyebrow>
+      <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+        The whole carrier picture, in one place.
+      </h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {widgets.map((p) => (
+        <Panel pad={24}>
+          <h3 class="m-0 text-[15px] font-semibold text-ink tracking-[-0.015em]">{p.t}</h3>
+          <p class="mt-2 text-[13px] text-ink-2 leading-relaxed">{p.body}</p>
+        </Panel>
+      ))}
+    </div>
+  </section>
+
+  {/* Empty-state pitch */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <Eyebrow color="accent" class="mb-3 block">DAY ONE · NO DATA</Eyebrow>
+        <h2 class="m-0 text-3xl font-semibold text-ink tracking-[-0.025em] leading-tight">
+          Useful from the first day, not the first month.
+        </h2>
+        <p class="mt-4 text-[15px] text-ink-2 leading-relaxed">
+          New tenants have no exception data for weeks. Most analytics tabs would just say "no data".
+          We show you an anonymised industry benchmark — k-anonymity protected — so the screen earns its
+          keep on day one.
+        </p>
+        <p class="mt-3 text-[15px] text-ink-2 leading-relaxed">
+          Use the industry sample as a reality check. It's the floor your carriers should be beating.
+        </p>
+      </div>
+      <Panel pad={28}>
+        <Eyebrow class="block mb-3">CARRIER PERFORMANCE · INDUSTRY BENCHMARK</Eyebrow>
+        <p class="text-[13.5px] text-ink-3 leading-relaxed">
+          Sample data labelled clearly — never confused for your own. Aggregates only fire when ≥ 5
+          consenting tenants share a metric. Until then, sample data is sourced from public carrier
+          reports + UK postal authority publications.
+        </p>
+        <div class="mt-5 grid grid-cols-2 gap-2.5">
+          <KpiCard label="Exception rate" value="1.8%" sub="industry · 12 months" />
+          <KpiCard label="Recovery rate" value="44%" sub="industry median" />
+          <KpiCard label="MTTR (days)" value="22" sub="industry median" />
+          <KpiCard label="Top code" value="DEL-LATE" sub="industry · last quarter" />
+        </div>
+      </Panel>
+    </div>
+  </section>
+
+  {/* The Index */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="bg-ink text-background rounded-lg p-12 relative overflow-hidden">
+      <div
+        class="absolute inset-0 pointer-events-none opacity-30"
+        style="background: radial-gradient(600px 300px at 80% 0%, var(--accent) 0%, transparent 60%);"
+      />
+      <div class="relative grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <div class="mono uppercase text-[10.5px] font-semibold tracking-[0.1em] text-[var(--accent-line)]">
+            THE UK CARRIER PERFORMANCE INDEX
+          </div>
+          <h2 class="mt-3 m-0 text-4xl font-semibold tracking-[-0.025em] leading-[1.1]">
+            Quarterly. Free. Public.<br />
+            <span class="opacity-60">Coming Q3 2026.</span>
+          </h2>
+          <p class="mt-5 text-[15.5px] text-background/70 leading-relaxed">
+            An anonymised, k-anonymity-protected view of UK carrier performance across consenting tenants.
+            The reference dataset UK carriers will be compared against. ShipScan tenants on Pro and above
+            opt in per metric. Your data is never published individually — only your contribution to the
+            aggregate.
+          </p>
+          <div class="mt-6">
+            <a
+              href="mailto:index@shipscan.io?subject=Index%20Q3%202026%20notify"
+              class="inline-flex items-center gap-2 bg-background text-ink px-4 py-2.5 rounded-md text-[14px] font-medium no-underline hover:opacity-90"
+            >
+              Notify me for issue #1 →
+            </a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-px bg-background/10 border border-background/10 rounded-lg overflow-hidden">
+          {indexStats.map((s) => (
+            <div class="px-5 py-5 bg-ink">
+              <div class="text-[26px] font-semibold tracking-[-0.025em]">{s.value}</div>
+              <div class="mt-2 mono uppercase text-[10px] tracking-[0.06em] text-background/55">{s.label}</div>
+              <div class="mt-1.5 text-[11.5px] text-background/60 leading-relaxed">{s.sub}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* CTA band */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-16 text-center">
+      <Eyebrow>CUSTOMER QUOTES</Eyebrow>
+      <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-ink tracking-[-0.02em] max-w-[640px] mx-auto leading-tight">
+        Real customer quotes will land here at launch.
+      </h2>
+      <p class="mt-3 text-ink-2 max-w-prose mx-auto leading-relaxed">
+        Want to be one of the first?
+        <a href="mailto:hi@shipscan.io?subject=Pilot%20interest" class="text-[var(--primary)] no-underline hover:underline">Talk to us about a pilot.</a>
+      </p>
+      <div class="mt-6">
+        <a
+          href="/pricing"
+          class="inline-flex items-center gap-2 bg-[var(--primary)] text-white px-5 py-3 rounded-md text-[15px] no-underline hover:opacity-90"
+        >
+          Start free for 14 days →
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

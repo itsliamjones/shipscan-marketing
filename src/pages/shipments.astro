@@ -1,0 +1,217 @@
+---
+/*
+ * /shipments — ERP-to-label pitch.
+ *
+ * Ported from ~/lab/ventures/shipscan/design-bundles/2026-05-18-claude-design-v2/
+ * project/marketing/shipments.jsx. Inline-styled React → Astro + Tailwind. Fabricated
+ * testimonials replaced with a "customer quotes coming soon" CTA.
+ */
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Panel from '../components/Panel.astro';
+import MonoCode from '../components/MonoCode.astro';
+
+const pipeline = [
+  { n: '01', t: 'ERP webhook',       sub: 'NetSuite · SAP B1 · Shopify · HeyVoila · CSV',           latency: '< 1s' },
+  { n: '02', t: 'Rules engine',      sub: 'Carrier + service picked by weight, postcode, value',    latency: '< 1s' },
+  { n: '03', t: 'Label generation',  sub: 'Carrier API call · retry-aware · idempotent',            latency: '8–40s' },
+  { n: '04', t: 'Container assigned',sub: "Routed onto today's open container for this carrier",    latency: '< 1s' },
+  { n: '05', t: 'Floor-ready',       sub: 'Appears on PDA pick list · ready to load',               latency: '< 1s' },
+];
+
+const connectors = [
+  { name: 'NetSuite',         sub: 'SuiteCloud webhooks · SuiteScript-ready', plan: 'Pro · Enterprise' },
+  { name: 'SAP Business One', sub: 'B1 Service Layer · DI API fallback',      plan: 'Pro · Enterprise' },
+  { name: 'Shopify',          sub: 'Orders webhook · multi-store',            plan: 'Starter +' },
+  { name: 'HeyVoila',         sub: 'Native two-way · order + return events', plan: 'Pro · Enterprise' },
+  { name: 'CSV upload',       sub: 'Hourly batch · SFTP or web upload',       plan: 'Starter +' },
+  { name: 'Custom',           sub: 'File-based, SOAP, on-prem · your shape',  plan: 'Enterprise' },
+];
+
+const rules = [
+  { p: 1,  cond: 'service = "next-day-am" & postcode ∈ AB,IV,KW', carrier: 'DPD',         service: 'Next-Day AM' },
+  { p: 2,  cond: 'weight > 30kg',                                  carrier: 'Parcelforce', service: 'Express 24' },
+  { p: 3,  cond: 'postcode ∈ BFPO, IM, JE, GG',                    carrier: 'Royal Mail',  service: 'Tracked 48' },
+  { p: 4,  cond: 'channel = "amazon-fbm" & weight ≤ 5kg',          carrier: 'Evri',        service: 'Standard' },
+  { p: 5,  cond: 'value > £500',                                   carrier: 'DPD',         service: 'Next-Day · signed' },
+  { p: 99, cond: 'default',                                        carrier: 'Evri',        service: 'Standard' },
+];
+
+const labelFeatures = [
+  {
+    t: 'Live carrier API',
+    body: 'Labels generated against your DPD, Royal Mail, Evri, Yodel, DHL, or Parcelforce account — not a sandbox simulation.',
+  },
+  {
+    t: 'Retry-aware',
+    body: 'Idempotency keys on every call. Carrier 5xx? Retry with backoff. Network blip? Re-request the same label, get the same label.',
+  },
+  {
+    t: 'Re-print, not re-buy',
+    body: 'Lost a label in the printer? Re-print from the shipment page. Same label, same carrier reference, no double-charge.',
+  },
+];
+---
+
+<Base title="Shipments — ShipScan" active="shipments">
+  {/* Hero */}
+  <section class="relative overflow-hidden">
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(700px 360px at 20% 0%, var(--accent-soft) 0%, transparent 65%);"
+    />
+    <div class="relative mx-auto max-w-wide px-6 pt-20 pb-14">
+      <Eyebrow color="accent" class="mb-4 block">SHIPMENTS · ERP TO LABEL GENERATION</Eyebrow>
+      <h1 class="m-0 text-4xl md:text-5xl font-semibold text-ink leading-[1.05] tracking-[-0.03em] max-w-[820px]">
+        Your ERP fires. We do the rest.
+      </h1>
+      <p class="mt-5 text-[17px] text-ink-2 leading-relaxed max-w-[680px]">
+        ShipScan pulls outbound shipments from your ERP within 60 seconds. Picks the right carrier by rules
+        you control. Generates the carrier label. Pre-builds pallets. The work is half done before a parcel
+        ever hits your floor.
+      </p>
+    </div>
+  </section>
+
+  {/* The pipeline */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-16">
+      <div class="mb-10">
+        <Eyebrow>SHIPMENT PIPELINE · 60 SECONDS END TO END</Eyebrow>
+        <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+          Five steps. Zero double-keying.
+        </h2>
+        <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[680px]">
+          From the moment a sales order is confirmed in your ERP to the moment a floor operator picks up
+          the carrier label, ShipScan handles every step. Nothing manual unless your rules say so.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-0 bg-background border border-border rounded-lg overflow-hidden">
+        {pipeline.map((s, i) => (
+          <div
+            class:list={[
+              'p-6 relative',
+              i < pipeline.length - 1 && 'md:border-r border-b md:border-b-0 border-border',
+            ]}
+          >
+            <div class="mono text-[10px] text-ink-4">{s.n}</div>
+            <div class="mt-3 text-[14px] font-semibold text-ink">{s.t}</div>
+            <p class="mt-1.5 text-[12.5px] text-ink-3 leading-relaxed">{s.sub}</p>
+            <div class="mt-4 mono text-[11px] text-[var(--primary)] font-medium">{s.latency}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* ERP connectors */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="mb-10">
+      <Eyebrow>ERP CONNECTORS · OUT OF THE BOX</Eyebrow>
+      <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+        The systems your finance team actually uses.
+      </h2>
+      <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[680px]">
+        No middleware. No iPaaS. Direct, supported connectors with idempotency and retry baked in.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {connectors.map((c) => (
+        <div class="p-5 bg-background border border-border rounded-lg">
+          <div class="flex items-center justify-between mb-3">
+            <Eyebrow>{c.plan}</Eyebrow>
+          </div>
+          <div class="text-[15px] font-semibold text-ink">{c.name}</div>
+          <p class="mt-1.5 text-[13px] text-ink-3 leading-relaxed">{c.sub}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {/* Rules engine */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <Eyebrow color="accent" class="mb-3 block">RULES ENGINE</Eyebrow>
+        <h2 class="m-0 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight max-w-[480px]">
+          Carrier selection nobody has to think about.
+        </h2>
+        <p class="mt-4 text-[15px] text-ink-2 leading-relaxed max-w-[520px]">
+          Tell ShipScan how you pick a carrier — weight, postcode, value, service level, customer contract.
+          Rules evaluate in priority order, with a default fallback. Override per-shipment when you need to.
+          Every decision is logged.
+        </p>
+        <ul class="mt-5 p-0 list-none space-y-2.5 text-[14px] text-ink-2 leading-relaxed">
+          <li class="flex gap-2"><span class="text-[var(--success)] mt-0.5">✓</span><span>Conditions — weight, dimensions, postcode area, value, service level, sales channel.</span></li>
+          <li class="flex gap-2"><span class="text-[var(--success)] mt-0.5">✓</span><span>Routing — primary + fallback carrier for each rule.</span></li>
+          <li class="flex gap-2"><span class="text-[var(--success)] mt-0.5">✓</span><span>Cost-aware — cache live carrier rates and pick the cheapest matching service.</span></li>
+          <li class="flex gap-2"><span class="text-[var(--success)] mt-0.5">✓</span><span>Auditable — every rule evaluation logged with input, output, and chosen carrier.</span></li>
+        </ul>
+      </div>
+      <div class="bg-background border border-border rounded-lg overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-border flex items-center justify-between">
+          <Eyebrow>CARRIER RULES · 6 ACTIVE</Eyebrow>
+          <span class="mono text-[10px] uppercase tracking-eyebrow text-[var(--success)]">live</span>
+        </div>
+        {rules.map((r, i) => (
+          <div
+            class:list={[
+              'px-5 py-3.5 grid grid-cols-[40px_1fr_100px_120px] gap-3 items-center',
+              i > 0 && 'border-t border-border',
+            ]}
+          >
+            <MonoCode size={11} class="text-ink-3">#{r.p}</MonoCode>
+            <MonoCode size={12} class="text-ink">{r.cond}</MonoCode>
+            <div class="text-[12.5px] font-medium text-ink">{r.carrier}</div>
+            <div class="text-[11.5px] text-ink-3">{r.service}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Label generation deep dive */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="mb-10">
+      <Eyebrow>LABEL GENERATION</Eyebrow>
+      <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+        Real labels. Real carrier APIs. Real retries.
+      </h2>
+      <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[680px]">
+        No simulated labels. Every label is a live carrier-API call against your account. ShipScan handles
+        retries, idempotency, label revisions, and re-prints — so when a thermal printer eats a label, you
+        re-print, not re-charge.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {labelFeatures.map((p) => (
+        <Panel pad={24}>
+          <h3 class="m-0 text-[17px] font-semibold text-ink tracking-[-0.015em]">{p.t}</h3>
+          <p class="mt-2 text-[13.5px] text-ink-2 leading-relaxed">{p.body}</p>
+        </Panel>
+      ))}
+    </div>
+  </section>
+
+  {/* CTA band */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-16 text-center">
+      <Eyebrow>CUSTOMER QUOTES</Eyebrow>
+      <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-ink tracking-[-0.02em] max-w-[640px] mx-auto leading-tight">
+        Real customer quotes will land here at launch.
+      </h2>
+      <p class="mt-3 text-ink-2 max-w-prose mx-auto leading-relaxed">
+        Want to be one of the first?
+        <a href="mailto:hi@shipscan.io?subject=Pilot%20interest" class="text-[var(--primary)] no-underline hover:underline">Talk to us about a pilot.</a>
+      </p>
+      <div class="mt-6">
+        <a
+          href="/pricing"
+          class="inline-flex items-center gap-2 bg-[var(--primary)] text-white px-5 py-3 rounded-md text-[15px] no-underline hover:opacity-90"
+        >
+          Start free for 14 days →
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

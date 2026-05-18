@@ -1,0 +1,261 @@
+---
+/*
+ * /loading — PDA + carrier-container loading pitch (the differentiator).
+ *
+ * Ported from ~/lab/ventures/shipscan/design-bundles/2026-05-18-claude-design-v2/
+ * project/marketing/loading.jsx. Inline-styled React → Astro + Tailwind. PhoneChrome
+ * + PDAFrame placeholders left as static panels until the marketing site grows
+ * device-frame components. Fabricated testimonials replaced with launch CTA.
+ */
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Panel from '../components/Panel.astro';
+import MonoCode from '../components/MonoCode.astro';
+
+const withoutShipScan = [
+  ['Sales order',        'tracked'],
+  ['Label printed',      'tracked'],
+  ['Picked from pallet', 'maybe'],
+  ['Onto vehicle',       'unknown'],
+  ['Carrier accepts it', 'hours later'],
+  ['In transit',         'carrier-only'],
+  ['Delivered',          'carrier-only'],
+] as const;
+
+const withShipScan = [
+  'Sales order',
+  'Label printed',
+  'Picked + scanned to pallet',
+  'Scanned onto container',
+  'Container closed + signed',
+  'Carrier acceptance scan',
+  'In transit · live carrier feed',
+  'Delivered · signed',
+];
+
+const statusTone = (status: string) => {
+  if (status === 'unknown' || status === 'maybe') return 'text-[var(--destructive)]';
+  if (status === 'carrier-only' || status === 'hours later') return 'text-[var(--warning)]';
+  return 'text-[var(--success)]';
+};
+
+const pdaPrinciples = [
+  { t: '44px tap targets',   body: 'Every interactive element on the PDA hits the WCAG enlarged-target spec. Designed against gloved fingers.' },
+  { t: 'Offline scan queue', body: 'When warehouse wifi drops, scans queue locally. As soon as signal returns, they sync — without operators noticing.' },
+  { t: 'Numeric shortcuts',  body: 'Common actions on number keys. CS-rep on a phone? Same shortcuts on the web form.' },
+  { t: 'Single sign-on',     body: 'PDAs auth via the same SSO as the web app. Lost device = lost session. No shared logins.' },
+];
+
+const manifestFeatures = [
+  'HMAC-SHA256 digest signed at the moment of close.',
+  'Immutable snapshot — line items locked at close.',
+  'Public verification at shipscan.io/verify/{container-ref}.',
+  'Driver receipt signature line — wet ink or carrier-app capture.',
+];
+
+const manifestMeta = [
+  ['Carrier', 'DPD'],
+  ['Account', 'ca_dpd_uk_3829'],
+  ['Origin', 'BST · Trafford'],
+  ['Vehicle', 'VAN-DPD-114'],
+  ['Driver', 'P. McAllister'],
+  ['Pallets', '3'],
+  ['Parcels', '47'],
+  ['Weight', '62.4 kg'],
+];
+---
+
+<Base title="Loading — ShipScan" active="loading">
+  {/* Hero */}
+  <section class="relative overflow-hidden">
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(700px 360px at 20% 0%, var(--accent-soft) 0%, transparent 65%);"
+    />
+    <div class="relative mx-auto max-w-wide px-6 pt-20 pb-14">
+      <Eyebrow color="accent" class="mb-4 block">LOADING · THE DIFFERENTIATOR</Eyebrow>
+      <h1 class="m-0 text-4xl md:text-5xl font-semibold text-ink leading-[1.05] tracking-[-0.03em] max-w-[820px]">
+        One extra scan.<br />
+        <span class="text-ink-3">The visibility nobody else has.</span>
+      </h1>
+      <p class="mt-5 text-[17px] text-ink-2 leading-relaxed max-w-[680px]">
+        Every other shipping tool stops at "we generated a label." ShipScan goes one step further.
+        Floor operators scan every parcel onto a specific carrier container, on a specific vehicle.
+        Container close emits a signed PDF manifest with chain-of-custody. That single extra step is
+        the foundation of every downstream visibility, performance, and recovery feature.
+      </p>
+    </div>
+  </section>
+
+  {/* Why the extra scan */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-20">
+      <div class="mb-10">
+        <Eyebrow>WHY THE EXTRA SCAN MATTERS</Eyebrow>
+        <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+          The gap most shippers don't even know they have.
+        </h2>
+        <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[680px]">
+          Without ShipScan, the chain breaks at the dock door. With ShipScan, it doesn't.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-6 bg-background border border-border rounded-lg">
+          <Eyebrow class="block mb-3">WITHOUT SHIPSCAN</Eyebrow>
+          <h3 class="m-0 text-[17px] font-semibold text-ink">"It left the warehouse."</h3>
+          <div class="mt-5 flex flex-col gap-0">
+            {withoutShipScan.map(([step, status], i) => (
+              <div
+                class:list={[
+                  'flex justify-between items-center py-2 text-[13px]',
+                  i > 0 && 'border-t border-border',
+                ]}
+              >
+                <span class="text-ink">{step}</span>
+                <span class:list={['mono text-[11.5px]', statusTone(status)]}>{status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="p-6 bg-background border-2 border-[var(--primary)] rounded-lg">
+          <Eyebrow color="accent" class="block mb-3">WITH SHIPSCAN</Eyebrow>
+          <h3 class="m-0 text-[17px] font-semibold text-ink leading-snug">
+            "Container BST-DPD-0517-002, vehicle VAN-DPD-114, 13:42."
+          </h3>
+          <div class="mt-5 flex flex-col gap-0">
+            {withShipScan.map((step, i) => (
+              <div
+                class:list={[
+                  'flex justify-between items-center py-2 text-[13px]',
+                  i > 0 && 'border-t border-border',
+                ]}
+              >
+                <span class="text-ink">{step}</span>
+                <span class="text-[var(--success)] text-[13px]">✓</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* PDA design principles */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="mb-10">
+      <Eyebrow>DESIGNED FOR THE FLOOR</Eyebrow>
+      <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+        Built for gloved hands and cold-store warehouses.
+      </h2>
+      <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[680px]">
+        Real PDAs on Zebra TC22 hardware. Designed against the worst-case ergonomics: gloves, cold-store,
+        dust, mediocre wifi. No fancy gestures. No flashy animations.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      {pdaPrinciples.map((p) => (
+        <Panel pad={24}>
+          <h3 class="m-0 text-[15px] font-semibold text-ink tracking-[-0.015em]">{p.t}</h3>
+          <p class="mt-2 text-[13px] text-ink-2 leading-relaxed">{p.body}</p>
+        </Panel>
+      ))}
+    </div>
+  </section>
+
+  {/* Signed manifest pitch */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <Eyebrow color="accent" class="mb-3 block">SIGNED MANIFEST</Eyebrow>
+        <h2 class="m-0 text-[28px] md:text-[32px] font-semibold text-ink tracking-[-0.025em] leading-[1.18]">
+          The document the driver carries. The document carriers can't dispute.
+        </h2>
+        <p class="mt-4 text-[15px] text-ink-2 leading-relaxed">
+          Container close emits a 4-page signed PDF. Header, driver acknowledgement, line-by-line parcel
+          manifest, SHA-256 digest. Print it, hand it to the driver, archive it. Carriers stop being able
+          to claim "we never received that consignment".
+        </p>
+        <ul class="mt-5 list-none p-0 space-y-2.5">
+          {manifestFeatures.map((l) => (
+            <li class="flex gap-2 text-[14px] text-ink-2 leading-relaxed">
+              <span class="text-[var(--success)] mt-0.5">✓</span><span>{l}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="bg-background border border-border rounded-lg p-8 relative overflow-hidden">
+        <div class="text-[18px] font-semibold tracking-[-0.02em] text-ink">
+          shipscan<span class="text-[var(--primary)]">/</span>
+        </div>
+        <div class="mt-3 mono uppercase text-[10px] tracking-eyebrow text-ink-3">
+          UK Carrier Dispatch Manifest
+        </div>
+        <div class="mt-1.5 text-[22px] font-semibold mono tracking-[-0.01em] text-ink">
+          BST-DPD-0517-002
+        </div>
+        <div class="grid grid-cols-4 border border-border mt-5">
+          {manifestMeta.map(([k, v], i) => (
+            <div
+              class:list={[
+                'px-2.5 py-2',
+                i % 4 < 3 && 'border-r border-border',
+                i < 4 && 'border-b border-border',
+              ]}
+            >
+              <Eyebrow class="text-[8.5px]">{k}</Eyebrow>
+              <div class="mt-0.5 text-[11px] text-ink">{v}</div>
+            </div>
+          ))}
+        </div>
+        <Eyebrow class="block mt-4 mb-1.5">manifest_lines · 8 of 47 shown</Eyebrow>
+        <table class="w-full border-collapse mono text-[10.5px]">
+          <thead>
+            <tr class="border-t border-ink border-b border-border text-left">
+              <th class="py-1.5 px-1 text-[9px] text-ink-3 font-normal">#</th>
+              <th class="py-1.5 px-1 text-[9px] text-ink-3 font-normal">Parcel</th>
+              <th class="py-1.5 px-1 text-[9px] text-ink-3 font-normal">Destination</th>
+              <th class="py-1.5 px-1 text-[9px] text-ink-3 font-normal">Pallet</th>
+              <th class="py-1.5 px-1 text-[9px] text-ink-3 font-normal">Wt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {['01 PCL-7782920 M1 4BT', '02 PCL-7782921 LS2 7HY', '03 PCL-7782922 S1 2HE', '04 PCL-7782923 BD1 1AA', '05 PCL-7782924 L1 8JQ', '06 PCL-7782925 PR1 2AB', '07 PCL-7782926 CH1 3AB', '08 PCL-7782927 WA1 1AB'].map((r) => {
+              const [num, p, d] = r.split(' ');
+              return (
+                <tr class="border-b border-border">
+                  <td class="py-1 px-1 text-ink">{num}</td>
+                  <td class="py-1 px-1 text-ink">{p}</td>
+                  <td class="py-1 px-1 text-ink">{d}</td>
+                  <td class="py-1 px-1 text-ink">PLT-A14</td>
+                  <td class="py-1 px-1 text-ink">1.4</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  {/* CTA band */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-16 text-center">
+      <Eyebrow>CUSTOMER QUOTES</Eyebrow>
+      <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-ink tracking-[-0.02em] max-w-[640px] mx-auto leading-tight">
+        Real customer quotes will land here at launch.
+      </h2>
+      <p class="mt-3 text-ink-2 max-w-prose mx-auto leading-relaxed">
+        Want to be one of the first?
+        <a href="mailto:hi@shipscan.io?subject=Pilot%20interest" class="text-[var(--primary)] no-underline hover:underline">Talk to us about a pilot.</a>
+      </p>
+      <div class="mt-6">
+        <a
+          href="/pricing"
+          class="inline-flex items-center gap-2 bg-[var(--primary)] text-white px-5 py-3 rounded-md text-[15px] no-underline hover:opacity-90"
+        >
+          Start free for 14 days →
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
