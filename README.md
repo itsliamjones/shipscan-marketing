@@ -17,14 +17,16 @@ This repo was scaffolded on 2026-05-18 alongside the carrier accountability Phas
   - `/pricing` — three tiers (£99 / £349 / Custom) + FAQ
   - `/standards/uk-exception-codes` — v1.0.0 spec page (15 seeded codes from the platform taxonomy)
   - `/index` — UK Carrier Performance Index landing placeholder (Q3 2026 publication target)
-- `astro.config.mjs` with `@astrojs/cloudflare` adapter
+- `astro.config.mjs` with `output: 'static'` (no Cloudflare adapter — dynamic behaviour lives in `functions/` as Cloudflare Pages Functions)
 
 **What's NOT here yet** (Ralph will fill in via the sprint 2a PRD):
-- `/shipments`, `/loading`, `/recovery`, `/performance` deep-dive pages
-- Receiving endpoint `/api/internal/publish-spec` (HMAC-signed POST from admin app's "Publish to spec" action)
 - Real product screenshots / hero visual
 - Email signup wired to a transactional provider
 - Status page link target (`status.shipscan.io`)
+
+**Open spec endpoints (story 2a.19):**
+- `/standards/uk-exception-codes` — human-readable spec page (searchable, filterable, with changelog)
+- `/standards/uk-exception-codes/v1.json` — public JSON schema, served from KV (`SPEC_KV`) with seed fallback. ETag-cached, CORS-open, `Cache-Control: public, max-age=300`. Receivers POST signed publishes to `/api/internal/publish-spec` (HMAC-SHA256 via `SHIPSCAN_MARKETING_PUBLISH_SECRET`).
 
 **What's NOT real yet** (do not ship until):
 - Customer logos: currently empty — Rebo only at launch
@@ -69,9 +71,14 @@ If the monorepo tokens change, update `src/styles/globals.css` to match. There's
 
 ## Deployment
 
-Cloudflare Pages, target domain `shipscan.io`. The `@astrojs/cloudflare` adapter is configured for `mode: 'directory'` so build output (`dist/`) can be deployed via `wrangler pages deploy dist`.
+Cloudflare Pages, target domain `shipscan.io`. `output: 'static'` builds to `dist/` and Pages Functions in `functions/` are served natively by CF Pages — no Astro adapter needed.
 
-Domain wiring + Cloudflare Pages project creation is a manual step pending repo push + DNS access.
+Required Cloudflare Pages bindings (Settings → Environment variables / KV):
+- `SHIPSCAN_MARKETING_PUBLISH_SECRET` — 32-byte hex shared secret for HMAC-signed publishes from the admin app.
+- `SHIPSCAN_MARKETING_DEPLOY_HOOK_URL` — optional CF Pages deploy hook so the static site rebuilds after each publish.
+- `SPEC_KV` — KV namespace binding; the publish receiver persists the latest published spec here and the `v1.json` function reads it back.
+
+Deploy via `wrangler pages deploy dist` once the project is wired in Cloudflare. Domain wiring is a manual step pending repo push + DNS access.
 
 ## Related
 

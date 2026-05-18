@@ -1,126 +1,402 @@
 ---
 /*
- * Standards page — UK exception code spec.
+ * UK ecomm exception code spec — open, CC-BY-4.0.
  *
- * This is currently a PLACEHOLDER. Story 2a.19 (Ralph) will replace this with
- * the full versioned spec rendering. The publish pipeline (story 2a.15) will
- * POST the JSON from the admin app to /api/internal/publish-spec, which writes
- * to a static path that this page consumes at build time.
+ * Renders the v1.0.0 seed taxonomy at build time. Future publishes from
+ * /admin/taxonomy write to the SPEC_KV Cloudflare KV namespace and trigger
+ * a deploy hook; on rebuild this page picks up the new content via the
+ * `src/data/exception-codes.ts` module (the monorepo's
+ * packages/shared/src/constants/exception-codes.ts is the upstream source).
  *
- * v0.1 seed taxonomy lives in the monorepo at
- * packages/shared/src/constants/exception-codes.ts — 15 codes across 6
- * categories (damage / missing / misdelivery / delay / return / carrier).
+ * The companion JSON endpoint at /standards/uk-exception-codes/v1.json is a
+ * Cloudflare Pages Function (functions/standards/uk-exception-codes/v1.json.ts)
+ * that serves the latest published spec from KV with seed fallback. Programmatic
+ * consumers (WMS / carrier integrations) read from there; this page is the
+ * human-readable rendering.
+ *
+ * Search + category + severity filter are client-side vanilla JS so the page
+ * is fast and works without JS for read.
  */
 import Base from '../../layouts/Base.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import MonoCode from '../../components/MonoCode.astro';
+import {
+  EXCEPTION_CODES_V1,
+  CATEGORIES,
+  SEVERITIES,
+  SPEC_VERSION,
+  SPEC_LICENCE,
+  SPEC_LAST_UPDATED,
+  CHANGELOG,
+} from '../../data/exception-codes';
 
-// TODO(2a.19): replace this static seed with the published spec JSON.
-const v1Codes = [
-  { code: 'DAM-CRSH', name: 'Damage · Crushed', category: 'damage', severity: 'high' },
-  { code: 'DAM-WET', name: 'Damage · Water/weather', category: 'damage', severity: 'high' },
-  { code: 'DAM-TORN', name: 'Damage · Packaging torn', category: 'damage', severity: 'med' },
-  { code: 'DAM-CONT', name: 'Damage · Contents damaged', category: 'damage', severity: 'critical' },
-  { code: 'MISS-FULL', name: 'Missing · Whole consignment', category: 'missing', severity: 'critical' },
-  { code: 'MISS-PARTIAL', name: 'Missing · Partial consignment', category: 'missing', severity: 'critical' },
-  { code: 'MIS-ADDR', name: 'Misdelivery · Wrong address', category: 'misdelivery', severity: 'high' },
-  { code: 'MIS-NEIGHBOUR', name: 'Misdelivery · Left with neighbour', category: 'misdelivery', severity: 'med' },
-  { code: 'MIS-SAFE', name: 'Misdelivery · Unsafe location', category: 'misdelivery', severity: 'med' },
-  { code: 'DEL-LATE', name: 'Delay · Beyond SLA', category: 'delay', severity: 'med' },
-  { code: 'DEL-FAIL', name: 'Delivery attempt · Failed', category: 'delay', severity: 'low' },
-  { code: 'RET-DAM', name: 'Returned damaged', category: 'return', severity: 'high' },
-  { code: 'RET-REFUSED', name: 'Refused by customer', category: 'return', severity: 'low' },
-  { code: 'CAR-LOST', name: 'Carrier reported lost', category: 'carrier', severity: 'critical' },
-  { code: 'CAR-LABEL', name: 'Carrier label error', category: 'carrier', severity: 'low' },
-];
+const TOTAL = EXCEPTION_CODES_V1.length;
 
-const sevTone = {
-  critical: 'bg-[var(--destructive)]/10 text-[var(--destructive)]',
-  high: 'bg-[var(--warning)]/10 text-[var(--warning)]',
-  med: 'bg-[var(--accent-soft)] text-[var(--primary)]',
-  low: 'bg-muted text-ink-3',
-} as const;
+const sevTone: Record<string, string> = {
+  critical: 'bg-[oklch(0.58_0.18_25)]/10 text-[oklch(0.58_0.18_25)] border-[oklch(0.58_0.18_25)]/20',
+  high: 'bg-[oklch(0.70_0.14_75)]/10 text-[oklch(0.70_0.14_75)] border-[oklch(0.70_0.14_75)]/20',
+  med: 'bg-[var(--accent-soft)] text-[var(--primary)] border-[var(--accent-line)]',
+  low: 'bg-muted text-ink-3 border-border',
+};
+
+const catTone: Record<string, string> = {
+  damage: 'bg-muted text-ink-2',
+  missing: 'bg-muted text-ink-2',
+  misdelivery: 'bg-muted text-ink-2',
+  delay: 'bg-muted text-ink-2',
+  return: 'bg-muted text-ink-2',
+  carrier: 'bg-muted text-ink-2',
+};
+
+// Stable order: by category display, then display_order.
+const orderedCodes = [...EXCEPTION_CODES_V1].sort(
+  (a, b) => a.display_order - b.display_order,
+);
+
+const JSON_HREF = '/standards/uk-exception-codes/v1.json';
+const SUGGEST_HREF =
+  'https://github.com/itsliamjones/shipscan-marketing/issues/new?template=suggest-exception-code.md&title=%5BSpec%5D+Suggest+code%3A+';
 ---
 
-<Base title="UK ecomm exception code spec — ShipScan" active={null}>
+<Base
+  title="UK ecomm exception code spec — ShipScan"
+  description="An open, CC-BY-4.0 vocabulary for what goes wrong with parcels once they leave the warehouse. Maintained by ShipScan, free for any WMS, carrier or shipper to adopt."
+  active={null}
+>
+  <!-- Header -->
   <section class="mx-auto max-w-wide px-6 pt-20 pb-10">
-    <Eyebrow color="accent">v1.0.0 · CC-BY-4.0</Eyebrow>
-    <h1 class="mt-3 text-4xl md:text-5xl font-semibold text-ink tracking-[-0.03em] max-w-[820px] leading-[1.05]">
+    <Eyebrow color="accent">v{SPEC_VERSION} · {SPEC_LICENCE}</Eyebrow>
+    <h1
+      class="mt-3 text-4xl md:text-5xl font-semibold text-ink tracking-[-0.03em] max-w-[820px] leading-[1.05]"
+    >
       The UK ecomm exception code spec — open, contributions welcome.
     </h1>
     <p class="mt-4 text-[16px] text-ink-2 max-w-prose leading-relaxed">
       A common vocabulary for what goes wrong with parcels once they leave the warehouse.
-      Maintained by ShipScan, free for any WMS, carrier, or shipper to adopt. Pulls
-      stricter than the carrier-by-carrier exception codes you've been mapping by hand.
+      Maintained by ShipScan, free for any WMS, carrier or shipper to adopt. Tighter than
+      the carrier-by-carrier exception codes you've been mapping by hand.
     </p>
-    <div class="mt-6 flex flex-wrap gap-3 items-center text-[12.5px] text-ink-3">
-      <MonoCode>v1.0.0</MonoCode>
+    <div class="mt-6 flex flex-wrap gap-x-3 gap-y-2 items-center text-[12.5px] text-ink-3">
+      <MonoCode>v{SPEC_VERSION}</MonoCode>
       <span class="text-ink-4">·</span>
-      <span>Last updated 2026-05-18</span>
+      <span>Last updated {SPEC_LAST_UPDATED}</span>
       <span class="text-ink-4">·</span>
-      <span>{v1Codes.length} codes</span>
+      <span>{TOTAL} codes</span>
       <span class="text-ink-4">·</span>
-      <a href="/standards/uk-exception-codes/v1.json" class="text-[var(--primary)] no-underline hover:underline">
+      <a href={JSON_HREF} class="text-[var(--primary)] no-underline hover:underline">
         Download JSON schema
       </a>
       <span class="text-ink-4">·</span>
-      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" class="text-ink-2 no-underline hover:text-ink">
-        CC-BY-4.0
+      <a
+        href="https://creativecommons.org/licenses/by/4.0/"
+        target="_blank"
+        rel="noopener"
+        class="text-ink-2 no-underline hover:text-ink"
+      >
+        {SPEC_LICENCE}
       </a>
     </div>
   </section>
 
-  <section class="mx-auto max-w-wide px-6 pb-20">
+  <!-- Filters -->
+  <section class="mx-auto max-w-wide px-6 pb-6">
+    <div class="bg-background border border-border rounded-lg p-4 flex flex-col gap-3">
+      <div class="flex flex-col md:flex-row md:items-center gap-3">
+        <label class="flex-1 relative">
+          <span class="sr-only">Search codes</span>
+          <input
+            id="spec-search"
+            type="search"
+            placeholder="Search code, name or description…"
+            class="w-full h-10 px-3 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+            autocomplete="off"
+          />
+        </label>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-[12.5px] mono uppercase text-ink-3 tracking-eyebrow" for="spec-category">
+            Category
+          </label>
+          <select
+            id="spec-category"
+            class="h-10 px-2 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+          >
+            <option value="">All</option>
+            {CATEGORIES.map((c) => <option value={c.id}>{c.label}</option>)}
+          </select>
+          <label class="text-[12.5px] mono uppercase text-ink-3 tracking-eyebrow ml-2" for="spec-severity">
+            Severity
+          </label>
+          <select
+            id="spec-severity"
+            class="h-10 px-2 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+          >
+            <option value="">All</option>
+            {SEVERITIES.map((s) => <option value={s}>{s}</option>)}
+          </select>
+        </div>
+      </div>
+      <div class="text-[12.5px] text-ink-3 flex items-center justify-between">
+        <span><span id="spec-count">{TOTAL}</span> of {TOTAL} codes shown</span>
+        <button
+          id="spec-reset"
+          type="button"
+          class="text-[var(--primary)] hover:underline disabled:opacity-50"
+          disabled
+        >
+          Reset filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desktop table -->
+  <section class="mx-auto max-w-wide px-6 pb-6 hidden md:block">
     <div class="bg-background border border-border rounded-lg overflow-hidden">
-      <table class="w-full text-[14px]">
+      <table class="w-full text-[14px]" id="spec-table">
         <thead class="bg-muted">
           <tr class="text-ink-3 text-left">
-            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal">Code</th>
-            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal">Name</th>
-            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal">Category</th>
-            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal">Severity</th>
+            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal w-[160px]">
+              Code
+            </th>
+            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal w-[260px]">
+              Name
+            </th>
+            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal">
+              Description
+            </th>
+            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal w-[140px]">
+              Category
+            </th>
+            <th class="px-4 py-3 mono uppercase text-[11px] tracking-eyebrow font-normal w-[110px]">
+              Severity
+            </th>
           </tr>
         </thead>
         <tbody>
-          {v1Codes.map((c, i) => (
-            <tr class:list={[i > 0 && 'border-t border-border']}>
-              <td class="px-4 py-3"><MonoCode weight={600}>{c.code}</MonoCode></td>
-              <td class="px-4 py-3 text-ink">{c.name}</td>
-              <td class="px-4 py-3 text-ink-2 capitalize">{c.category}</td>
-              <td class="px-4 py-3">
-                <span class:list={['inline-flex items-center px-2 py-0.5 rounded text-[11px] mono uppercase', sevTone[c.severity as keyof typeof sevTone]]}>
+          {orderedCodes.map((c, i) => (
+            <tr
+              data-row
+              data-code={c.code}
+              data-name={c.name}
+              data-description={c.description}
+              data-category={c.category}
+              data-severity={c.severity}
+              class:list={[i > 0 && 'border-t border-border']}
+            >
+              <td class="px-4 py-3 align-top">
+                <MonoCode weight={600}>{c.code}</MonoCode>
+              </td>
+              <td class="px-4 py-3 align-top text-ink">{c.name}</td>
+              <td class="px-4 py-3 align-top text-ink-2 leading-relaxed">{c.description}</td>
+              <td class="px-4 py-3 align-top">
+                <span
+                  class:list={[
+                    'inline-flex items-center px-2 py-0.5 rounded text-[11.5px] capitalize',
+                    catTone[c.category],
+                  ]}
+                >
+                  {c.category}
+                </span>
+              </td>
+              <td class="px-4 py-3 align-top">
+                <span
+                  class:list={[
+                    'inline-flex items-center px-2 py-0.5 rounded text-[11px] mono uppercase border',
+                    sevTone[c.severity],
+                  ]}
+                >
                   {c.severity}
                 </span>
               </td>
             </tr>
           ))}
+          <tr id="spec-empty" hidden>
+            <td colspan="5" class="px-4 py-10 text-center text-ink-3 text-sm">
+              No codes match. Try clearing filters.
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <section class="mx-auto max-w-wide px-6 pb-20">
+  <!-- Mobile card list (mirrors the table). -->
+  <section class="mx-auto max-w-wide px-6 pb-6 md:hidden">
+    <ul id="spec-cards" class="list-none p-0 m-0 space-y-3">
+      {orderedCodes.map((c) => (
+        <li
+          data-row
+          data-code={c.code}
+          data-name={c.name}
+          data-description={c.description}
+          data-category={c.category}
+          data-severity={c.severity}
+          class="bg-background border border-border rounded-lg p-4"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <MonoCode weight={600}>{c.code}</MonoCode>
+            <span
+              class:list={[
+                'inline-flex items-center px-2 py-0.5 rounded text-[11px] mono uppercase border',
+                sevTone[c.severity],
+              ]}
+            >
+              {c.severity}
+            </span>
+          </div>
+          <div class="mt-2 text-ink text-[15px] font-medium">{c.name}</div>
+          <p class="mt-1 text-ink-2 text-[14px] leading-relaxed">{c.description}</p>
+          <div class="mt-3">
+            <span
+              class:list={[
+                'inline-flex items-center px-2 py-0.5 rounded text-[11.5px] capitalize',
+                catTone[c.category],
+              ]}
+            >
+              {c.category}
+            </span>
+          </div>
+        </li>
+      ))}
+      <li id="spec-cards-empty" hidden class="text-center text-ink-3 text-sm py-8">
+        No codes match. Try clearing filters.
+      </li>
+    </ul>
+  </section>
+
+  <!-- Versioning / licence / suggest -->
+  <section class="mx-auto max-w-wide px-6 pt-12 pb-8">
     <div class="grid md:grid-cols-3 gap-6">
       <div>
         <Eyebrow>VERSIONING</Eyebrow>
         <p class="mt-2 text-[14px] text-ink-2 leading-relaxed">
-          Semver. Additive minor bumps add new codes. Major bumps require a 12-month
-          deprecation window for any code being removed.
+          Semver. Additive minor bumps add new codes. Major bumps require a 6-month
+          deprecation window for any code being removed; deprecated codes keep
+          rendering on this page with a strike-through and a pointer to the
+          replacement.
         </p>
       </div>
       <div>
         <Eyebrow>LICENCE</Eyebrow>
         <p class="mt-2 text-[14px] text-ink-2 leading-relaxed">
-          CC-BY-4.0. You can use, redistribute, and adapt the spec — attribution required.
-          The reference JSON schema is generated from the ShipScan platform's seed file.
+          {SPEC_LICENCE}. You can use, redistribute and adapt the spec — attribution
+          required. The reference JSON schema is generated at deploy time from the
+          latest published version and served from
+          <a
+            href={JSON_HREF}
+            class="text-[var(--primary)] no-underline hover:underline mono"
+          >v{SPEC_VERSION.split('.')[0]}.json</a>.
         </p>
       </div>
       <div>
         <Eyebrow>SUGGEST A CODE</Eyebrow>
         <p class="mt-2 text-[14px] text-ink-2 leading-relaxed">
-          Found a gap? <a href="mailto:standards@shipscan.io" class="text-[var(--primary)] no-underline hover:underline">Email us</a> or open a GitHub issue when the repo lands.
+          Found a gap?
+          <a
+            href={SUGGEST_HREF}
+            target="_blank"
+            rel="noopener"
+            class="text-[var(--primary)] no-underline hover:underline"
+          >Open a GitHub issue</a>
+          or
+          <a
+            href="mailto:standards@shipscan.io"
+            class="text-[var(--primary)] no-underline hover:underline"
+          >email us</a>.
+          Include the carrier ref, the operational decision the code drives, and
+          one example.
         </p>
       </div>
     </div>
   </section>
+
+  <!-- Changelog -->
+  <section class="mx-auto max-w-wide px-6 pb-20">
+    <Eyebrow>CHANGELOG</Eyebrow>
+    <h2 class="mt-3 text-2xl font-semibold text-ink tracking-[-0.02em]">Version history</h2>
+    <p class="mt-2 text-[14px] text-ink-3 max-w-prose leading-relaxed">
+      Every publish from the ShipScan taxonomy admin appends an entry below with the
+      version, date and a summary of changes. The latest entry matches what the
+      JSON schema endpoint serves today.
+    </p>
+    <ol class="mt-6 list-none p-0 m-0 space-y-4">
+      {CHANGELOG.map((entry) => (
+        <li class="bg-background border border-border rounded-lg p-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3">
+              <MonoCode weight={600}>v{entry.version}</MonoCode>
+              <span class="text-ink-3 text-[13px]">{entry.date}</span>
+            </div>
+          </div>
+          <p class="mt-2 text-ink text-[14.5px] leading-relaxed">{entry.summary}</p>
+          <ul class="mt-3 list-disc pl-5 text-[13.5px] text-ink-2 leading-relaxed space-y-1">
+            {entry.changes.map((change) => <li>{change}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <script is:inline>
+    // Client-side search + filter for the spec table and mobile card list.
+    // Pure vanilla — no framework, no fetch. Filters run over data-* attributes
+    // baked into the markup at build time, so the page works the same whether
+    // it was served from the CDN or pre-rendered by Astro.
+    (function () {
+      const search = document.getElementById('spec-search');
+      const category = document.getElementById('spec-category');
+      const severity = document.getElementById('spec-severity');
+      const count = document.getElementById('spec-count');
+      const reset = document.getElementById('spec-reset');
+      const tableEmpty = document.getElementById('spec-empty');
+      const cardsEmpty = document.getElementById('spec-cards-empty');
+      if (!search || !category || !severity || !count || !reset) return;
+      const rows = Array.from(document.querySelectorAll('[data-row]'));
+      // Each code renders in both the desktop table AND the mobile card list,
+      // so count unique codes by data-code rather than total rows.
+      const uniqueCodes = new Set(
+        rows.map(function (r) { return r.getAttribute('data-code') || ''; }),
+      );
+      uniqueCodes.delete('');
+
+      function apply() {
+        const q = (search.value || '').trim().toLowerCase();
+        const cat = category.value;
+        const sev = severity.value;
+        const visibleCodes = new Set();
+        for (const row of rows) {
+          const code = (row.getAttribute('data-code') || '').toLowerCase();
+          const name = (row.getAttribute('data-name') || '').toLowerCase();
+          const desc = (row.getAttribute('data-description') || '').toLowerCase();
+          const rowCat = row.getAttribute('data-category') || '';
+          const rowSev = row.getAttribute('data-severity') || '';
+
+          const matchesSearch =
+            !q || code.includes(q) || name.includes(q) || desc.includes(q);
+          const matchesCat = !cat || rowCat === cat;
+          const matchesSev = !sev || rowSev === sev;
+
+          const show = matchesSearch && matchesCat && matchesSev;
+          row.hidden = !show;
+          if (show) visibleCodes.add(row.getAttribute('data-code') || '');
+        }
+        count.textContent = String(visibleCodes.size);
+        if (tableEmpty) tableEmpty.hidden = visibleCodes.size > 0;
+        if (cardsEmpty) cardsEmpty.hidden = visibleCodes.size > 0;
+        const dirty = !!q || !!cat || !!sev;
+        reset.disabled = !dirty;
+      }
+
+      search.addEventListener('input', apply);
+      category.addEventListener('change', apply);
+      severity.addEventListener('change', apply);
+      reset.addEventListener('click', function () {
+        search.value = '';
+        category.value = '';
+        severity.value = '';
+        apply();
+      });
+      count.textContent = String(uniqueCodes.size);
+    })();
+  </script>
 </Base>
