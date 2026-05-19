@@ -14,7 +14,7 @@ import MonoCode from '../components/MonoCode.astro';
 
 const entryPoints = [
   { t: 'PDA · load-time',         body: 'After a scan, one tap opens the offline-cached code picker. Numeric shortcuts for gloved fingers. 30 seconds end to end.' },
-  { t: 'Web · delivery-back',     body: 'Modal on the container detail page. Locked link to the entity. Pick a code, add context, "Raise" or "Raise & assign to case".' },
+  { t: 'Web · delivery-back',     body: 'Modal on the trailer detail page. Locked link to the entity. Pick a code, add context, "Raise" or "Raise & assign to case".' },
   { t: 'Web · customer report',   body: '/exceptions/new wizard. Search the parcel by order number, tracking ID, or customer email. Pick a code, add context, done.' },
 ];
 
@@ -30,7 +30,7 @@ const dossierFiles = [
   { name: 'case-summary.pdf',    sub: '1 page · header, money, state, signed digest' },
   { name: 'exceptions.csv',      sub: 'machine-readable rows · one per exception' },
   { name: 'exception-pack.pdf',  sub: 'context + linked photos refs per exception' },
-  { name: 'manifests/*.pdf',     sub: '3 signed container manifests, chain-of-custody' },
+  { name: 'manifests/*.pdf',     sub: '3 signed trailer manifests, chain-of-custody' },
   { name: 'scan-events.json',    sub: 'event log per parcel · PDA scan to delivery' },
   { name: 'notes.pdf',           sub: 'timeline + state changes · audit-grade' },
 ];
@@ -50,7 +50,7 @@ const dossierFiles = [
       </h1>
       <p class="mt-5 text-[17px] text-ink-2 leading-relaxed max-w-[720px]">
         ShipScan isn't built around recovery — it's built around shipment visibility. But because every parcel
-        is scanned onto a container with a signed manifest, the moment something goes missing, damaged or
+        is scanned onto a trailer with a signed manifest, the moment something goes missing, damaged or
         misdelivered, the evidence trail already exists. Bundle exceptions into a case. Export a signed
         dossier. Pursue carriers with hard data.
       </p>

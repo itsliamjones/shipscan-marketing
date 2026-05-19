@@ -15,7 +15,7 @@ const pipeline = [
   { n: '01', t: 'ERP webhook',       sub: 'NetSuite · SAP B1 · Shopify · HeyVoila · CSV',           latency: '< 1s' },
   { n: '02', t: 'Rules engine',      sub: 'Carrier + service picked by weight, postcode, value',    latency: '< 1s' },
   { n: '03', t: 'Label generation',  sub: 'Carrier API call · retry-aware · idempotent',            latency: '8–40s' },
-  { n: '04', t: 'Container assigned',sub: "Routed onto today's open container for this carrier",    latency: '< 1s' },
+  { n: '04', t: 'Trailer assigned',  sub: "Routed onto today's open trailer for this carrier",      latency: '< 1s' },
   { n: '05', t: 'Floor-ready',       sub: 'Appears on PDA pick list · ready to load',               latency: '< 1s' },
 ];
 

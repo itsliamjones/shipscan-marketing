@@ -1,6 +1,6 @@
 ---
 /*
- * /loading — PDA + carrier-container loading pitch (the differentiator).
+ * /loading — PDA + carrier-trailer loading pitch (the differentiator).
  *
  * Ported from ~/lab/ventures/shipscan/design-bundles/2026-05-18-claude-design-v2/
  * project/marketing/loading.jsx. Inline-styled React → Astro + Tailwind. PhoneChrome
@@ -26,8 +26,8 @@ const withShipScan = [
   'Sales order',
   'Label printed',
   'Picked + scanned to pallet',
-  'Scanned onto container',
-  'Container closed + signed',
+  'Scanned onto trailer',
+  'Trailer closed + signed',
   'Carrier acceptance scan',
   'In transit · live carrier feed',
   'Delivered · signed',
@@ -49,7 +49,7 @@ const pdaPrinciples = [
 const manifestFeatures = [
   'HMAC-SHA256 digest signed at the moment of close.',
   'Immutable snapshot — line items locked at close.',
-  'Public verification at shipscan.io/verify/{container-ref}.',
+  'Public verification at shipscan.io/verify/{trailer-ref}.',
   'Driver receipt signature line — wet ink or carrier-app capture.',
 ];
 
@@ -80,8 +80,8 @@ const manifestMeta = [
       </h1>
       <p class="mt-5 text-[17px] text-ink-2 leading-relaxed max-w-[680px]">
         Every other shipping tool stops at "we generated a label." ShipScan goes one step further.
-        Floor operators scan every parcel onto a specific carrier container, on a specific vehicle.
-        Container close emits a signed PDF manifest with chain-of-custody. That single extra step is
+        Floor operators scan every parcel onto a specific carrier trailer.
+        Trailer close emits a signed PDF manifest with chain-of-custody. That single extra step is
         the foundation of every downstream visibility, performance, and recovery feature.
       </p>
     </div>
@@ -120,7 +120,7 @@ const manifestMeta = [
         <div class="p-6 bg-background border-2 border-[var(--primary)] rounded-lg">
           <Eyebrow color="accent" class="block mb-3">WITH SHIPSCAN</Eyebrow>
           <h3 class="m-0 text-[17px] font-semibold text-ink leading-snug">
-            "Container BST-DPD-0517-002, vehicle VAN-DPD-114, 13:42."
+            "Trailer BST-DPD-0517-002, VAN-DPD-114, 13:42."
           </h3>
           <div class="mt-5 flex flex-col gap-0">
             {withShipScan.map((step, i) => (
@@ -171,7 +171,7 @@ const manifestMeta = [
           The document the driver carries. The document carriers can't dispute.
         </h2>
         <p class="mt-4 text-[15px] text-ink-2 leading-relaxed">
-          Container close emits a 4-page signed PDF. Header, driver acknowledgement, line-by-line parcel
+          Trailer close emits a 4-page signed PDF. Header, driver acknowledgement, line-by-line parcel
           manifest, SHA-256 digest. Print it, hand it to the driver, archive it. Carriers stop being able
           to claim "we never received that consignment".
         </p>

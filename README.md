@@ -31,7 +31,7 @@ This repo was scaffolded on 2026-05-18 alongside the carrier accountability Phas
 **What's NOT real yet** (do not ship until):
 - Customer logos: currently empty — Rebo only at launch
 - Testimonials: empty — get one real Rebo quote pre-launch
-- Stats: no fabricated "14 tenants · 4,732 containers/day" numbers in any copy
+- Stats: no fabricated "14 tenants · 4,732 trailers/day" numbers in any copy
 
 ## Framing — locked
 
@@ -60,7 +60,7 @@ pnpm preview   # preview the built site
 
 Ported verbatim from the monorepo (`~/lab/ventures/shipscan/src/DESIGN.md` + `packages/web/src/app/globals.css`):
 
-- Type: Inter (UI/body), JetBrains Mono (codes — manifest IDs, scan codes, container codes)
+- Type: Inter (UI/body), JetBrains Mono (codes — manifest IDs, scan codes, trailer codes)
 - Radii: 8px default, 12px cards
 - Lines: hairline 0.5px borders (no shadows)
 - Accent: `oklch(0.55 0.10 195)` — calm teal
