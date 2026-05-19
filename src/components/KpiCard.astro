@@ -1,0 +1,20 @@
+---
+/*
+ * <KpiCard> — labelled metric tile. Mirrors the packages/web ui-system primitive.
+ * Renders the value mono + bold; the label uppercase mono small.
+ */
+interface Props {
+  label: string;
+  value: string;
+  sub?: string;
+  class?: string;
+}
+
+const { label, value, sub, class: className = '' } = Astro.props;
+---
+
+<div class:list={['bg-background border border-border rounded-lg p-5', className]}>
+  <div class="mono uppercase text-[11px] tracking-eyebrow text-ink-3">{label}</div>
+  <div class="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-ink mono">{value}</div>
+  {sub && <div class="mt-1 text-[12px] text-ink-3">{sub}</div>}
+</div>

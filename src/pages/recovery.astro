@@ -1,0 +1,167 @@
+---
+/*
+ * /recovery — deep dive on the recovery flow, framed as a safety-net side benefit.
+ *
+ * Ported from ~/lab/ventures/shipscan/design-bundles/2026-05-18-claude-design-v2/
+ * project/marketing/recovery.jsx. The framing rule (from PRD 2a.18 notes) — recovery
+ * is a side benefit, not the marketing hero — is honoured in copy: "ShipScan isn't
+ * built around recovery — it's built around shipment visibility."
+ */
+import Base from '../layouts/Base.astro';
+import Eyebrow from '../components/Eyebrow.astro';
+import Panel from '../components/Panel.astro';
+import MonoCode from '../components/MonoCode.astro';
+
+const entryPoints = [
+  { t: 'PDA · load-time',         body: 'After a scan, one tap opens the offline-cached code picker. Numeric shortcuts for gloved fingers. 30 seconds end to end.' },
+  { t: 'Web · delivery-back',     body: 'Modal on the trailer detail page. Locked link to the entity. Pick a code, add context, "Raise" or "Raise & assign to case".' },
+  { t: 'Web · customer report',   body: '/exceptions/new wizard. Search the parcel by order number, tracking ID, or customer email. Pick a code, add context, done.' },
+];
+
+const caseStates = [
+  ['Draft',        'Build the case. Add exceptions, set a claimed amount.'],
+  ['Submitted',    'Carrier has the dossier. Waiting on acknowledgement.'],
+  ['Acknowledged', 'Carrier confirms receipt, is investigating.'],
+  ['In dispute',   'Carrier pushes back. Add evidence in notes.'],
+  ['Resolved',     'Paid · credit · written off · rejected. Terminal.'],
+];
+
+const dossierFiles = [
+  { name: 'case-summary.pdf',    sub: '1 page · header, money, state, signed digest' },
+  { name: 'exceptions.csv',      sub: 'machine-readable rows · one per exception' },
+  { name: 'exception-pack.pdf',  sub: 'context + linked photos refs per exception' },
+  { name: 'manifests/*.pdf',     sub: '3 signed trailer manifests, chain-of-custody' },
+  { name: 'scan-events.json',    sub: 'event log per parcel · PDA scan to delivery' },
+  { name: 'notes.pdf',           sub: 'timeline + state changes · audit-grade' },
+];
+---
+
+<Base title="Recovery — ShipScan" active="recovery">
+  {/* Hero — explicit safety-net framing */}
+  <section class="relative overflow-hidden">
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style="background: radial-gradient(700px 360px at 80% 0%, var(--accent-soft) 0%, transparent 65%);"
+    />
+    <div class="relative mx-auto max-w-wide px-6 pt-20 pb-14">
+      <Eyebrow color="accent" class="mb-4 block">RECOVERY · BECAUSE SOMETIMES THINGS GO WRONG</Eyebrow>
+      <h1 class="m-0 text-4xl md:text-5xl font-semibold text-ink leading-[1.05] tracking-[-0.03em] max-w-[880px]">
+        When something does go wrong, the evidence is already attached.
+      </h1>
+      <p class="mt-5 text-[17px] text-ink-2 leading-relaxed max-w-[720px]">
+        ShipScan isn't built around recovery — it's built around shipment visibility. But because every parcel
+        is scanned onto a trailer with a signed manifest, the moment something goes missing, damaged or
+        misdelivered, the evidence trail already exists. Bundle exceptions into a case. Export a signed
+        dossier. Pursue carriers with hard data.
+      </p>
+    </div>
+  </section>
+
+  {/* Three entry points */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="mb-10">
+      <Eyebrow>THREE ENTRY POINTS · ONE WORKFLOW</Eyebrow>
+      <h2 class="mt-3 text-3xl font-semibold text-ink tracking-[-0.02em] leading-tight">
+        Capture exceptions where they happen.
+      </h2>
+      <p class="mt-3 text-[15px] text-ink-2 leading-relaxed max-w-[680px]">
+        Floor staff log damage at the moment of the loading scan. Receiving teams flag returns at the dock.
+        CS reps file customer reports from a web form. All three end up as the same exception record,
+        linked to the original signed manifest.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {entryPoints.map((p) => (
+        <Panel pad={24}>
+          <h3 class="m-0 text-[15px] font-semibold text-ink tracking-[-0.015em]">{p.t}</h3>
+          <p class="mt-2 text-[13px] text-ink-2 leading-relaxed">{p.body}</p>
+        </Panel>
+      ))}
+    </div>
+  </section>
+
+  {/* Case lifecycle */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
+      <div>
+        <Eyebrow color="accent" class="mb-3 block">CASE LIFECYCLE</Eyebrow>
+        <h2 class="m-0 text-3xl font-semibold text-ink tracking-[-0.025em] leading-tight max-w-[480px]">
+          A clean state machine. No spreadsheets.
+        </h2>
+        <p class="mt-4 text-[15px] text-ink-2 leading-relaxed max-w-[520px]">
+          Cases move through five visible states with legal transitions surfaced as the primary action button.
+          Every state change is audit-logged with actor and timestamp.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3">
+        {caseStates.map(([st, sub], i) => (
+          <div class="flex gap-3 items-start p-3 bg-background border border-border rounded-md">
+            <div class="w-6 h-6 rounded-full bg-muted border border-border grid place-items-center text-[11px] text-ink-2 mono flex-shrink-0 mt-0.5">
+              {i + 1}
+            </div>
+            <div>
+              <div class="text-[13.5px] font-medium text-ink">{st}</div>
+              <div class="mt-1 text-[12.5px] text-ink-3">{sub}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Dossier export */}
+  <section class="mx-auto max-w-wide px-6 py-20">
+    <div class="grid md:grid-cols-[1.3fr_1fr] gap-12 items-center">
+      <div class="bg-muted p-7 rounded-lg border border-border">
+        <Eyebrow class="block mb-3">case-dossier.zip · 2.4 MB</Eyebrow>
+        {dossierFiles.map((f, i) => (
+          <div
+            class:list={[
+              'flex items-center gap-3.5 py-3.5',
+              i > 0 && 'border-t border-border',
+            ]}
+          >
+            <span class="text-ink-3 text-[14px]">▸</span>
+            <div class="flex-1">
+              <MonoCode size={13} weight={500} class="text-ink">{f.name}</MonoCode>
+              <div class="mt-0.5 text-[11.5px] text-ink-3">{f.sub}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div>
+        <Eyebrow color="accent" class="mb-3 block">DOSSIER EXPORT</Eyebrow>
+        <h2 class="m-0 text-3xl font-semibold text-ink tracking-[-0.025em] leading-tight">
+          One ZIP. Everything the carrier needs.
+        </h2>
+        <p class="mt-4 text-[15px] text-ink-2 leading-relaxed">
+          Signed PDFs, machine-readable CSV, scan timeline, manifests, and your own notes.
+          Hash-signed at export so nothing can be tampered with on the way to the carrier's claims team.
+          Standardised across all 6 UK carriers.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* CTA band */}
+  <section class="border-t border-border bg-muted">
+    <div class="mx-auto max-w-wide px-6 py-16 text-center">
+      <Eyebrow>CUSTOMER QUOTES</Eyebrow>
+      <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-ink tracking-[-0.02em] max-w-[640px] mx-auto leading-tight">
+        Real customer quotes will land here at launch.
+      </h2>
+      <p class="mt-3 text-ink-2 max-w-prose mx-auto leading-relaxed">
+        Want to be one of the first?
+        <a href="mailto:hi@shipscan.io?subject=Pilot%20interest" class="text-[var(--primary)] no-underline hover:underline">Talk to us about a pilot.</a>
+      </p>
+      <div class="mt-6">
+        <a
+          href="/pricing"
+          class="inline-flex items-center gap-2 bg-[var(--primary)] text-white px-5 py-3 rounded-md text-[15px] no-underline hover:opacity-90"
+        >
+          Start free for 14 days →
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
